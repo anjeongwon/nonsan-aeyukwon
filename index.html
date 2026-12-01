@@ -37,7 +37,11 @@
 <label for="signup-email">이메일</label><input id="signup-email" type="email" autocomplete="email" required>
 <label for="signup-password">비밀번호 (12자 이상)</label><input id="signup-password" type="password" minlength="12" autocomplete="new-password" required>
 <label for="signup-confirm">비밀번호 확인</label><input id="signup-confirm" type="password" minlength="12" autocomplete="new-password" required>
-<label class="admin-consent"><input id="signup-consent" type="checkbox" required> 관리자 가입 및 승인을 위해 이메일이 미국 소재 Supabase에 저장되며, 승인 대기 중에는 관리자가 삭제할 때까지 보관되는 것에 동의합니다.</label>
+<details class="intro-details">
+<summary>개인정보 이용 안내 보기</summary>
+<p>관리자 가입 및 승인을 위해 이메일이 미국 소재 Supabase에 저장되며, 승인 대기 중에는 관리자가 삭제할 때까지 보관됩니다.</p>
+</details>
+<label class="admin-consent"><input id="signup-consent" type="checkbox" required> 관리자 가입 및 승인 요청을 위한 개인정보 이용에 동의합니다. (필수)</label>
 <button id="signup-submit" class="btn s" type="submit">가입 신청</button>
 <button id="admin-signup-back" class="admin-text-button" type="button">로그인으로 돌아가기</button>
 </form>
