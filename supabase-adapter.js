@@ -6,6 +6,7 @@
     var token = null;
     var inviteToken = null;
     var listeners = {};
+    var verifierKey = "nonsan-github-pkce";
 
     async function request(path, options, message) {
       options = options || {};
@@ -27,6 +28,18 @@
         listener.success({ docs: rows.map(function (row) { return { id: row.id, data: function () { return row; } }; }) });
       } catch (error) {
         listener.failure(error);
+      }
+    }
+
+    async function acceptSession(session) {
+      if (!session || typeof session.access_token !== "string" || !session.access_token) throw new Error("로그인 응답이 올바르지 않습니다.");
+      token = session.access_token;
+      try {
+        var result = await request("/rest/v1/rpc/is_site_admin", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }, "관리자 권한을 확인하지 못했습니다.");
+        if (await result.json() !== true) throw new Error("관리자 권한이 없습니다.");
+      } catch (error) {
+        token = null;
+        throw error;
       }
     }
 
@@ -62,6 +75,33 @@
     return {
       collection: collection,
       isSignedIn: function () { return !!token; },
+      startGitHubSignIn: async function () {
+        var bytes = new Uint8Array(32);
+        window.crypto.getRandomValues(bytes);
+        var verifier = btoa(String.fromCharCode.apply(null, bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+        var hash = new Uint8Array(await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+        var challenge = btoa(String.fromCharCode.apply(null, hash)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+        window.sessionStorage.setItem(verifierKey, verifier);
+        var params = new URLSearchParams({
+          provider: "github",
+          redirect_to: window.location.origin + window.location.pathname,
+          code_challenge: challenge,
+          code_challenge_method: "s256",
+        });
+        return base + "/auth/v1/authorize?" + params.toString();
+      },
+      finishGitHubSignIn: async function (code) {
+        token = null;
+        var verifier = window.sessionStorage.getItem(verifierKey);
+        window.sessionStorage.removeItem(verifierKey);
+        if (!verifier || typeof code !== "string" || !code) throw new Error("로그인을 다시 시작해 주세요.");
+        var result = await request("/auth/v1/token?grant_type=pkce", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ auth_code: code, code_verifier: verifier }),
+        }, "GitHub 로그인에 실패했습니다. 다시 시도해 주세요.");
+        await acceptSession(await result.json());
+      },
+      cancelGitHubSignIn: function () { window.sessionStorage.removeItem(verifierKey); },
       signUpAdmin: async function (email, password) {
         var ready = await request("/rest/v1/rpc/admin_signup_ready", {
           method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
@@ -138,16 +178,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email: email, password: password }),
         }, "로그인하지 못했습니다. 이메일과 비밀번호를 확인해 주세요.");
-        var session = await result.json();
-        if (!session || typeof session.access_token !== "string") throw new Error("로그인 응답이 올바르지 않습니다.");
-        token = session.access_token;
-        try {
-          result = await request("/rest/v1/rpc/is_site_admin", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }, "관리자 권한을 확인하지 못했습니다.");
-          if (await result.json() !== true) throw new Error("관리자 권한이 없습니다.");
-        } catch (error) {
-          token = null;
-          throw error;
-        }
+        await acceptSession(await result.json());
       },
       signOut: async function () {
         try {
