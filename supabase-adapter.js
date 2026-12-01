@@ -119,26 +119,6 @@
           body: JSON.stringify({ email: email, password: password, data: { admin_request: true, admin_consent: true } }),
         }, "가입 요청을 보내지 못했습니다. 입력 정보와 연결 상태를 확인해 주세요.");
       },
-      listAdminRequests: async function () {
-        var result = await request("/rest/v1/rpc/list_admin_requests", {
-          method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
-        }, "가입 요청을 불러오지 못했습니다.");
-        var rows = await result.json();
-        if (!Array.isArray(rows)) throw new Error("가입 요청 응답이 올바르지 않습니다.");
-        return rows;
-      },
-      approveAdminRequest: async function (id) {
-        var result = await request("/rest/v1/rpc/approve_admin_request", {
-          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ target_id: id }),
-        }, "승인하지 못했습니다. 이메일 인증 여부와 연결 상태를 확인해 주세요.");
-        if (await result.json() !== true) throw new Error("승인 결과가 올바르지 않습니다.");
-      },
-      rejectAdminRequest: async function (id) {
-        var result = await request("/rest/v1/rpc/reject_admin_request", {
-          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ target_id: id }),
-        }, "가입 요청을 삭제하지 못했습니다.");
-        if (await result.json() !== true) throw new Error("삭제 결과가 올바르지 않습니다.");
-      },
       startInvitation: function (hash) {
         var params = new URLSearchParams(hash.replace(/^#/, ""));
         if (["invite", "recovery"].indexOf(params.get("type")) < 0 || !params.get("access_token")) return false;
