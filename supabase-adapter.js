@@ -173,26 +173,38 @@
           token = null;
         }
       },
-      listTests: async function () {
-        var result = await request("/rest/v1/volunteer_test_applications?select=id,created_at,activity,people,preferred_date,status&order=created_at.desc&limit=100", {}, "테스트 신청을 불러오지 못했습니다.");
+      submitApplication: async function (data) {
+        await request("/rest/v1/rpc/submit_site_application", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            p_kind: data.kind, p_name: data.name, p_phone: data.phone,
+            p_category: data.category, p_people: data.people,
+            p_preferred_date: data.preferredDate, p_message: data.message,
+            p_consent: true,
+          }),
+        }, "신청을 접수하지 못했습니다. 잠시 후 다시 시도하거나 전화로 문의해 주세요.");
+      },
+      listApplications: async function (kind, page) {
+        var result = await request("/rest/v1/site_applications?select=id,created_at,kind,name,phone,category,people,preferred_date,message,status&kind=eq." + encodeURIComponent(kind) + "&order=created_at.desc,id.desc&limit=51&offset=" + (page * 50), {}, "신청 내역을 불러오지 못했습니다.");
         var rows = await result.json();
-        if (!Array.isArray(rows)) throw new Error("테스트 신청 응답이 올바르지 않습니다.");
+        if (!Array.isArray(rows)) throw new Error("신청 내역 응답이 올바르지 않습니다.");
         return rows;
       },
-      updateTest: async function (id, status) {
-        var result = await request("/rest/v1/volunteer_test_applications?id=eq." + encodeURIComponent(id), {
+      updateApplication: async function (id, status) {
+        var result = await request("/rest/v1/site_applications?id=eq." + encodeURIComponent(id), {
           method: "PATCH", headers: { "Content-Type": "application/json", Prefer: "return=representation" },
           body: JSON.stringify({ status: status }),
-        }, "상태를 변경하지 못했습니다.");
+        }, "신청 상태를 변경하지 못했습니다.");
         var rows = await result.json();
-        if (!Array.isArray(rows) || rows.length !== 1) throw new Error("변경할 테스트 신청을 찾지 못했습니다.");
+        if (!Array.isArray(rows) || rows.length !== 1) throw new Error("변경할 신청을 찾지 못했습니다.");
       },
-      deleteTest: async function (id) {
-        var result = await request("/rest/v1/volunteer_test_applications?id=eq." + encodeURIComponent(id), {
+      deleteApplication: async function (id) {
+        var result = await request("/rest/v1/site_applications?id=eq." + encodeURIComponent(id), {
           method: "DELETE", headers: { Prefer: "return=representation" },
-        }, "테스트 신청을 삭제하지 못했습니다.");
+        }, "신청을 삭제하지 못했습니다.");
         var rows = await result.json();
-        if (!Array.isArray(rows) || rows.length !== 1) throw new Error("삭제할 테스트 신청을 찾지 못했습니다.");
+        if (!Array.isArray(rows) || rows.length !== 1) throw new Error("삭제할 신청을 찾지 못했습니다.");
       },
     };
   };
