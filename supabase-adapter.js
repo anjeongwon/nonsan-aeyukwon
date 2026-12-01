@@ -72,10 +72,7 @@
       };
     }
 
-    return {
-      collection: collection,
-      isSignedIn: function () { return !!token; },
-      startGitHubSignIn: async function () {
+    async function startSocialSignIn(provider) {
         var bytes = new Uint8Array(32);
         window.crypto.getRandomValues(bytes);
         var verifier = btoa(String.fromCharCode.apply(null, bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -83,14 +80,15 @@
         var challenge = btoa(String.fromCharCode.apply(null, hash)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
         window.sessionStorage.setItem(verifierKey, verifier);
         var params = new URLSearchParams({
-          provider: "github",
+          provider: provider,
           redirect_to: window.location.origin + window.location.pathname,
           code_challenge: challenge,
           code_challenge_method: "s256",
         });
         return base + "/auth/v1/authorize?" + params.toString();
-      },
-      finishGitHubSignIn: async function (code) {
+    }
+
+    async function finishSocialSignIn(code) {
         token = null;
         var verifier = window.sessionStorage.getItem(verifierKey);
         window.sessionStorage.removeItem(verifierKey);
@@ -98,9 +96,17 @@
         var result = await request("/auth/v1/token?grant_type=pkce", {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ auth_code: code, code_verifier: verifier }),
-        }, "GitHub 로그인에 실패했습니다. 다시 시도해 주세요.");
+        }, "소셜 로그인에 실패했습니다. 다시 시도해 주세요.");
         await acceptSession(await result.json());
-      },
+    }
+
+    return {
+      collection: collection,
+      isSignedIn: function () { return !!token; },
+      startGitHubSignIn: function () { return startSocialSignIn("github"); },
+      startGoogleSignIn: function () { return startSocialSignIn("google"); },
+      finishSocialSignIn: finishSocialSignIn,
+      finishGitHubSignIn: finishSocialSignIn,
       cancelGitHubSignIn: function () { window.sessionStorage.removeItem(verifierKey); },
       signUpAdmin: async function (email, password) {
         var ready = await request("/rest/v1/rpc/admin_signup_ready", {
