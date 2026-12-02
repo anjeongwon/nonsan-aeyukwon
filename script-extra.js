@@ -1,5 +1,4 @@
 var COMM=["free","suggest","qna"],IMG=/\.(png|jpe?g|gif|webp)$/i,CUR="home",UID=null,DB=null,AS=null,ADMIN=false,SAVING=false,SUPABASE=null,GALLERY_FILTER="all",GALLERY_CATEGORIES=[["children","아이들"],["volunteer","봉사"],["support","후원"]],D={posts:[],community:[]};
-MENU[4]=["참여·후원",[["volunteer","봉사신청"],["donate","후원안내"]]];T.volunteer="봉사신청";
 function $(i){return document.getElementById(i)}
 function rowsFor(k){return D.posts.concat(D.community).filter(function(x){return x.b==k}).sort(function(a,b){return b.ts-a.ts})}
 function canDeletePost(x){return ADMIN&&!x.s&&!!x.id&&["posts","community"].indexOf(x.col)>-1}

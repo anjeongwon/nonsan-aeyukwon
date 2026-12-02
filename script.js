@@ -2,7 +2,7 @@ var MENU=[["기관소개",[["greeting","원장님 말씀"],["about","시설소�
 ["알림마당",[["notice","공지사항"],["announce","시설공고"],["newsletter","소식지"],["archive","기타자료"]]],
 ["생활·교육",[["program","프로그램"],["meal","급식소식"],["nutrition","영양교육"],["gallery","갤러리"]]],
 ["소통마당",[["free","자유게시판"],["suggest","건의게시판"],["qna","질문게시판"]]],
-["후원",[["donate","후원안내"]]]];
+["참여·후원",[["volunteer","봉사신청"],["volunteer-board","봉사 게시판"],["donate","후원안내"],["donation-board","후원 게시판"]]]];
 var T={};MENU.forEach(function(g){g[1].forEach(function(m){T[m[0]]=m[1]})});
 var B={
 notice:{d:"애육원의 주요 소식을 안내합니다.",p:[]},
@@ -10,6 +10,8 @@ announce:{d:"입찰·채용·운영 관련 시설 공고입니다.",p:[]},
 newsletter:{d:"분기별 소식지를 확인하세요.",p:[]},
 archive:{d:"서식·규정·운영 자료 모음입니다.",p:[]},
 nutrition:{d:"아이들의 건강한 식습관을 위한 영양교육 자료입니다.",p:[]},
+"volunteer-board":{d:"봉사 관련 소식을 전합니다.",p:[]},
+"donation-board":{d:"후원 관련 소식을 전합니다.",p:[]},
 free:{d:"자유롭게 이야기를 나누는 공간입니다.",w:1,p:[]},
 suggest:{d:"더 나은 애육원을 위한 건의를 남겨 주세요.",w:1,p:[]},
 qna:{d:"궁금한 점을 질문해 주세요.",w:1,p:[]}};
