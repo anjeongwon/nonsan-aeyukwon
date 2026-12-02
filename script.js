@@ -1,8 +1,8 @@
 var MENU=[["기관소개",[["greeting","원장님 말씀"],["about","시설소개"]]],
 ["알림마당",[["notice","공지사항"],["announce","시설공고"],["newsletter","소식지"],["archive","기타자료"]]],
 ["생활·교육",[["program","프로그램"],["meal","급식소식"],["nutrition","영양교육"],["gallery","갤러리"]]],
-["소통마당",[["free","자유게시판"],["suggest","건의게시판"],["qna","질문게시판"]]],
-["참여·후원",[["volunteer","봉사신청"],["volunteer-board","봉사 게시판"],["donate","후원안내"],["donation-board","후원 게시판"]]]];
+["소통마당",[["free","자유게시판"],["suggest","건의게시판"],["qna","질문게시판"],["volunteer-board","봉사 게시판"],["donation-board","후원 게시판"]]],
+["참여·후원",[["volunteer","봉사신청"],["donate","후원안내"]]]];
 var T={};MENU.forEach(function(g){g[1].forEach(function(m){T[m[0]]=m[1]})});
 var B={
 notice:{d:"애육원의 주요 소식을 안내합니다.",p:[]},
