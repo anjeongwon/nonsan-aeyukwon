@@ -27,8 +27,8 @@ return shell(k,h)}
 function show(k,i){document.getElementById("app").innerHTML=board(k,i);window.scrollTo(0,0)}
 function addPost(k){var t=document.getElementById("wt").value.trim();if(!t)return;var n=document.getElementById("wn").value.trim()||"익명";B[k].p.unshift({t:t,w:n,d:new Date().toISOString().slice(0,10),b:document.getElementById("wb").value});route()}
 function home(){return '<section class="hero"><h1>아이들의 내일을 함께 키우는<br>논산애육원</h1><p>따뜻한 보호와 건강한 성장을 위해 사회복지법인 논산애육원이 함께합니다.</p><a class="btn" href="#donate">후원하기</a><a class="btn o" href="#about">시설소개</a></section>'+
-'<div class="stats"><div class="stat"><b>1958년</b>개설</div><div class="stat"><b>아동양육시설</b>시설종별</div><div class="stat"><b>041-735-5309</b>대표전화</div><div class="stat"><b>강산동</b>논산시 득안대로</div></div>'+
-'<h2 class="t">바로가기</h2><p class="sub">자주 찾는 메뉴입니다.</p><div class="grid">'+
+'<div class="stats"><div class="stat"><b>1958년</b>개설</div><div class="stat"><b>아동양육시설</b>시설종별</div><div class="stat"><b>041-735-5309</b>대표전화</div><div class="stat"><b>오시는 길</b>충청남도 논산시 득안대로 1363<br>(강산동 62-7)</div></div>'+
+'<h2 class="t">바로가기</h2><p class="sub">자주 찾는 메뉴입니다.</p><div class="grid quick-links">'+
 [["greeting","💬","원장님 말씀","애육원의 인사말"],["about","🏠","시설소개","시설과 연혁 안내"],["program","🎨","프로그램","아이들의 성장 활동"],["meal","🍚","급식소식","이번 주 식단"],["gallery","📷","갤러리","따뜻한 일상의 순간"],["donate","💚","후원안내","함께하는 마음"]].map(function(c){return '<a class="card" href="#'+c[0]+'"><div class="i">'+c[1]+'</div><h3>'+c[2]+'</h3><p>'+c[3]+'</p></a>'}).join("")+'</div>'+
 '<div class="two"><div><h2 class="t">공지사항</h2>'+list("notice")+'</div><div><h2 class="t">프로그램</h2>'+list("program")+'</div></div>'}
 function list(k){return '<div class="wrap"><table>'+(B[k]?B[k].p:[]).slice(0,4).map(function(p,i){return '<tr class="r" onclick="show(\''+k+'\','+i+')"><td>'+E(p.t)+'</td><td>'+p.d+'</td></tr>'}).join("")+'</table></div>'}
