@@ -151,7 +151,7 @@
           "image/webp": [82, 73, 70, 70],
         };
         var signature = signatures[file.type];
-        if (!signature || file.size <= 0 || file.size > 10 * 1024 * 1024) throw new Error("파일 형식이 올바르지 않습니다.");
+        if (!signature || file.size <= 0 || file.size > 50 * 1024 * 1024) throw new Error("파일 형식이 올바르지 않습니다.");
         var bytes = new Uint8Array(await file.arrayBuffer());
         if (signature.some(function (value, index) { return bytes[index] !== value; }) ||
             (file.type === "image/webp" && (bytes[8] !== 87 || bytes[9] !== 69 || bytes[10] !== 66 || bytes[11] !== 80))) {
