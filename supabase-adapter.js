@@ -102,6 +102,14 @@
 
     return {
       collection: collection,
+      submitCommunityPost: async function (data) {
+        await request("/rest/v1/rpc/submit_community_post", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ p_board: data.board, p_title: data.title, p_author: data.author, p_content: data.content }),
+        }, "게시글을 등록하지 못했습니다.");
+        await refresh("community");
+      },
       isSignedIn: function () { return !!token; },
       startGitHubSignIn: function () { return startSocialSignIn("github"); },
       startGoogleSignIn: function () { return startSocialSignIn("google"); },

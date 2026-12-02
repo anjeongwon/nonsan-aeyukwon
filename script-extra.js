@@ -9,25 +9,26 @@ function safeAttachmentUrl(url){return typeof url==="string"&&/^https:\/\/[^/?#\
 function postButton(x,k){return '<button type="button" class="post-link" data-post-id="'+E(x.id)+'" data-post-board="'+E(k)+'">'+E(x.t)+'</button>'}
 function tbl(r){if(!r.length)return '<p class="note">아직 등록된 게시글이 없습니다.</p>';return '<div class="wrap"><table class="board-table"><tr><th>제목</th><th>작성자</th><th>날짜</th>'+(ADMIN?'<th>관리</th>':'')+'</tr>'+r.map(function(x){return '<tr><td>'+postButton(x,x.b||CUR)+(postAttachments(x).length?' <span class="attachment-mark">📎 첨부 '+postAttachments(x).length+'</span>':'')+'</td><td>'+E(x.w||"관리자")+'</td><td>'+E(x.d||"")+'</td>'+(ADMIN?(deleteControl(x)||'<td></td>'):'')+'</tr>'}).join("")+'</table></div>'}
 function list(k){return '<div class="wrap"><table>'+rowsFor(k).slice(0,4).map(function(x){return '<tr><td>'+postButton(x,k)+'</td><td>'+E(x.d||"")+'</td></tr>'}).join("")+'</table></div>'}
-function formHtml(k){if(!DB||!ADMIN)return"";return '<details class="box post-form"><summary>✏️ 관리자 글 등록</summary><div class="form-fields"><label for="wn">작성자</label><input id="wn" maxlength="60" value="관리자"><label for="wt">제목</label><input id="wt" maxlength="120" placeholder="제목을 입력해 주세요"><label for="wb">내용</label><textarea id="wb" rows="7" maxlength="10000" placeholder="게시글 내용을 입력해 주세요"></textarea>'+(k==="gallery"?'<label for="wcat">사진 분류</label><select id="wcat">'+GALLERY_CATEGORIES.map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>'}).join("")+'</select>':'')+(AS?'<label for="wf">PDF·이미지 첨부</label><input id="wf" type="file" accept=".pdf,.png,.jpg,.jpeg,.gif,.webp" multiple aria-describedby="file-help"><p id="file-help" class="file-help">첨부파일은 공개됩니다. 게시 권한과 개인정보를 확인해 주세요. PDF 또는 이미지 최대 10개, 파일당 10MB까지 선택할 수 있습니다.</p>':'<p class="note">파일 저장소가 연결되지 않아 첨부할 수 없습니다.</p>')+'<button id="ws" type="button" class="btn s" onclick="savePost(\''+k+'\')">글 등록</button></div></details><div class="post-status" id="wm" role="status"></div>'}
+function formHtml(k){var visitor=!ADMIN&&COMM.indexOf(k)>-1;if(!DB||(!ADMIN&&!visitor))return"";return '<details class="box post-form"><summary>'+(visitor?'✏️ 글쓰기':'✏️ 관리자 글 등록')+'</summary><div class="form-fields"><label for="wn">작성자</label><input id="wn" maxlength="60" value="'+(visitor?'':'관리자')+'"><label for="wt">제목</label><input id="wt" maxlength="120" placeholder="제목을 입력해 주세요"><label for="wb">내용</label><textarea id="wb" rows="7" maxlength="10000" placeholder="게시글 내용을 입력해 주세요"></textarea>'+(visitor?'<p class="file-help">게시글은 누구나 볼 수 있습니다. 연락처 등 개인정보를 입력하지 말아 주세요. 수정·삭제는 관리자에게 문의해 주세요.</p>':'')+(k==="gallery"?'<label for="wcat">사진 분류</label><select id="wcat">'+GALLERY_CATEGORIES.map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>'}).join("")+'</select>':'')+(!visitor?(AS?'<label for="wf">PDF·이미지 첨부</label><input id="wf" type="file" accept=".pdf,.png,.jpg,.jpeg,.gif,.webp" multiple aria-describedby="file-help"><p id="file-help" class="file-help">첨부파일은 공개됩니다. 게시 권한과 개인정보를 확인해 주세요. PDF 또는 이미지 최대 10개, 파일당 10MB까지 선택할 수 있습니다.</p>':'<p class="note">파일 저장소가 연결되지 않아 첨부할 수 없습니다.</p>'):'')+'<button id="ws" type="button" class="btn s" onclick="savePost(\''+k+'\')">글 등록</button></div></details><div class="post-status" id="wm" role="status"></div>'}
 async function savePost(k){
 var titleInput=$("wt"),t=titleInput.value.trim(),m=$("wm"),community=COMM.indexOf(k)>-1,operatorPages=["greeting","about","program","meal","gallery","donate","volunteer"],submit=$("ws");
 if(!DB){m.textContent="저장 서비스에 연결되지 않았습니다.";return}
-if(!ADMIN||!((k in B)||operatorPages.indexOf(k)>-1)){m.textContent="이 게시판에 글을 등록할 권한이 없습니다.";return}
+if((!ADMIN&&!community)||!((k in B)||operatorPages.indexOf(k)>-1)){m.textContent="이 게시판에 글을 등록할 권한이 없습니다.";return}
 if(!t){m.textContent="제목을 입력해 주세요.";return}
 var w=$("wn").value.trim()||"익명",c=$("wb").value;
 if(t.length>120||w.length>60||c.length>10000){m.textContent="제목·작성자·내용의 길이를 확인해 주세요.";return}
 var input=$("wf"),files=input?Array.from(input.files):[],allowed={"application/pdf":/\.pdf$/i,"image/png":/\.png$/i,"image/jpeg":/\.jpe?g$/i,"image/gif":/\.gif$/i,"image/webp":/\.webp$/i};
 if(files.length>10||files.some(function(f){return !allowed[f.type]||!allowed[f.type].test(f.name)||f.size<=0||f.size>10*1024*1024})){m.textContent="PDF 또는 이미지 파일을 최대 10개, 파일당 10MB 이하로 선택해 주세요.";return}
-if(files.length&&!AS){m.textContent="파일 저장소가 연결되지 않았습니다.";return}
+if(ADMIN&&files.length&&!AS){m.textContent="파일 저장소가 연결되지 않았습니다.";return}
 var o={b:k,t:t,w:w,d:new Date().toISOString().slice(0,10),c:c,ts:Date.now()};
 if(k==="gallery"){o.category=$("wcat").value;if(!GALLERY_CATEGORIES.some(function(x){return x[0]===o.category})){m.textContent="사진 분류를 선택해 주세요.";return}}
 if(SAVING){m.textContent="등록 중입니다. 잠시 기다려 주세요.";return}SAVING=true;if(submit)submit.disabled=true;
 try{
-if(files.length){o.attachments=[];for(var i=0;i<files.length;i++){m.textContent="첨부파일 업로드 중 ("+(i+1)+"/"+files.length+")";var u=await AS.upload(files[i]);if(!u||!safeAttachmentUrl(u.url))throw new Error("Invalid attachment URL");o.attachments.push({url:u.url,name:files[i].name})}}
-await DB.collection(community?"community":"posts").doc("p"+o.ts).set(o);
+if(!ADMIN){if(!SUPABASE)throw new Error("Community service unavailable");await SUPABASE.submitCommunityPost({board:k,title:t,author:w,content:c})}
+else{if(files.length){o.attachments=[];for(var i=0;i<files.length;i++){m.textContent="첨부파일 업로드 중 ("+(i+1)+"/"+files.length+")";var u=await AS.upload(files[i]);if(!u||!safeAttachmentUrl(u.url))throw new Error("Invalid attachment URL");o.attachments.push({url:u.url,name:files[i].name})}}
+await DB.collection(community?"community":"posts").doc("p"+o.ts).set(o)}
 m.textContent="등록되었습니다.";if($("wt")===titleInput){titleInput.value="";$("wb").value="";if(input)input.value="";if((location.hash||"#home").slice(1)===k){route(true);if($("wm"))$("wm").textContent="등록되었습니다."}}
-}catch(e){m.textContent="등록하지 못했습니다. 첨부파일과 연결 상태를 확인한 후 다시 시도해 주세요."}
+}catch(e){console.error("게시글 등록 실패",e);m.textContent="등록하지 못했습니다. 연결 상태와 입력 내용을 확인한 후 다시 시도해 주세요."}
 finally{SAVING=false;if(submit)submit.disabled=false}
 }
 function showPost(id){
