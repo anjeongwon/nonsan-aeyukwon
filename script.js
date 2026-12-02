@@ -18,6 +18,7 @@ qna:{d:"궁금한 점을 질문해 주세요.",w:1,p:[]}};
 function E(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function applicationConsent(id){return '<details class="intro-details"><summary>신청 접수 알림</summary><p>신청 후 담당자가 연락드립니다.</p><p>접수와 연락을 위해 이름, 연락처, 신청 내용을 수집합니다. 원본은 1년 후 삭제하며 백업은 별도 보관될 수 있습니다. 동의를 거부하면 온라인 신청이 어렵습니다. 문의·삭제: 041-735-5309</p></details><label class="admin-consent"><input id="'+id+'" type="checkbox" required> 개인정보 수집 및 이용에 동의합니다. (필수)</label>'}
 function buildNav(){document.getElementById("nav").innerHTML=MENU.map(function(g){return '<div class="g"><button>'+g[0]+'</button><div class="dd">'+g[1].map(function(m){return '<a href="#'+m[0]+'">'+m[1]+'</a>'}).join("")+'</div></div>'}).join("")}
+document.getElementById("nav").addEventListener("pointerover",function(event){if(event.pointerType!=="mouse"||!window.matchMedia("(min-width: 761px)").matches)return;var group=event.target.closest(".g"),active=document.activeElement;if(group&&active&&this.contains(active)&&active.closest(".g")!==group)active.blur()});
 function shell(k,body){return '<div class="pg"><h1>'+T[k]+'</h1><div class="d">'+(k in B?B[k].d:"")+'</div>'+body+'</div>'}
 function board(k,open){var b=B[k],h="";
 if(open!=null){var p=b.p[open];return shell(k,'<div class="box"><h3>'+E(p.t)+'</h3><div class="sub">'+E(p.w)+' · '+p.d+'</div><p>'+E(p.b)+'</p><a class="btn s" href="#'+k+'">목록으로</a></div>')}
