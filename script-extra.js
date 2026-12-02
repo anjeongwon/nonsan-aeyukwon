@@ -37,7 +37,7 @@ var files=postAttachments(r);if(files.length)h+='<section class="attachments"><h
 h+='<div class="post-actions"><a class="btn s" href="#'+CUR+'" data-post-back>목록으로</a>'+(canDeletePost(r)?' <button class="btn s" type="button" data-post-edit data-post-id="'+E(r.id)+'">수정</button> <button class="btn s danger" type="button" data-post-delete data-post-collection="'+E(r.col)+'" data-post-id="'+E(r.id)+'" aria-label="글 삭제">삭제</button>':'')+'</div></article>';$("app").innerHTML=shell(CUR,h);window.scrollTo(0,0)}
 function editPost(id){
 var r=rowsFor(CUR).filter(function(x){return x.id===id})[0];if(!r||!canDeletePost(r))return;
-var h='<article class="box post-detail"><h2>게시글 수정</h2><label for="et">제목</label><input id="et" maxlength="120" value="'+E(r.t)+'"><label for="eb">내용</label><textarea id="eb" rows="7" maxlength="10000">'+E(r.c||"")+'</textarea>';
+var h='<article class="box post-detail"><h2>게시글 수정</h2><label for="et">제목</label><input id="et" maxlength="120" value="'+E(r.t)+'"><label for="ed">날짜</label><input id="ed" type="date" required value="'+E(r.d||"")+'"><label for="eb">내용</label><textarea id="eb" rows="7" maxlength="10000">'+E(r.c||"")+'</textarea>';
 if(CUR==="gallery")h+='<label for="ecat">사진 분류</label><select id="ecat">'+GALLERY_CATEGORIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===galleryCategory(r.category)?' selected':'')+'>'+x[1]+'</option>'}).join("")+'</select>';
 h+='<p class="file-help">기존 첨부파일은 유지됩니다.</p><div class="post-actions"><button id="es" class="btn s" type="button" data-edit-save data-post-collection="'+E(r.col)+'" data-post-id="'+E(r.id)+'">저장</button><button class="btn s" type="button" data-edit-cancel data-post-id="'+E(r.id)+'">취소</button></div><div id="em" role="status"></div></article>';
 $("app").innerHTML=shell(CUR,h);$("et").focus()
@@ -46,9 +46,10 @@ async function saveEdit(collection,id){
 var m=$("em");if(!ADMIN){if(m)m.textContent="운영자 권한이 필요합니다.";return}
 var r=rowsFor(CUR).filter(function(x){return x.id===id&&x.col===collection})[0];
 if(!DB||!r||!canDeletePost(r)){if(m)m.textContent="수정할 게시글을 찾을 수 없습니다.";return}
-var t=$("et").value.trim(),c=$("eb").value,button=$("es");
+var t=$("et").value.trim(),d=$("ed").value,c=$("eb").value,button=$("es");
 if(!t||t.length>120||c.length>10000){m.textContent="제목과 내용의 길이를 확인해 주세요.";return}
-var update={t:t,c:c};if(CUR==="gallery"){var category=$("ecat").value;if(!GALLERY_CATEGORIES.some(function(x){return x[0]===category})){m.textContent="사진 분류를 선택해 주세요.";return}update.category=category}
+var date=new Date(d+"T00:00:00Z");if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d.slice(0,4)==="0000"||!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==d){m.textContent="올바른 날짜를 선택해 주세요.";return}
+var update={t:t,c:c,d:d};if(CUR==="gallery"){var category=$("ecat").value;if(!GALLERY_CATEGORIES.some(function(x){return x[0]===category})){m.textContent="사진 분류를 선택해 주세요.";return}update.category=category}
 if(SAVING)return;SAVING=true;if(button)button.disabled=true;m.textContent="저장 중…";
 try{await DB.collection(collection).doc(id).update(update);route(true);var status=$("wm");if(status)status.textContent="수정되었습니다."}
 catch(e){m.textContent="수정하지 못했습니다. 연결 상태와 권한을 확인한 후 다시 시도해 주세요."}
