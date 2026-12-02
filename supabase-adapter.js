@@ -22,9 +22,13 @@
       var listener = listeners[name];
       if (!listener) return;
       try {
-        var result = await request("/rest/v1/site_posts?select=*&collection=eq." + encodeURIComponent(name) + "&order=ts.desc", {}, "게시글을 불러오지 못했습니다.");
-        var rows = await result.json();
-        if (!Array.isArray(rows)) throw new Error("게시글 응답이 올바르지 않습니다.");
+        var rows = [], batch, limit = 100;
+        do {
+          var result = await request("/rest/v1/site_posts?select=*&collection=eq." + encodeURIComponent(name) + "&order=ts.desc,id.desc&limit=" + limit + "&offset=" + rows.length, {}, "게시글을 불러오지 못했습니다.");
+          batch = await result.json();
+          if (!Array.isArray(batch)) throw new Error("게시글 응답이 올바르지 않습니다.");
+          rows = rows.concat(batch);
+        } while (batch.length === limit);
         listener.success({ docs: rows.map(function (row) { return { id: row.id, data: function () { return row; } }; }) });
       } catch (error) {
         listener.failure(error);

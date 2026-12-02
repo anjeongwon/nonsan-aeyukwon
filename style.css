@@ -78,6 +78,12 @@ tr.r:hover td{background:var(--pr2)}
 .board-count{margin:0 0 12px}
 .board-table th:first-child{width:65%}
 .board-table th,.board-table td{vertical-align:middle}
+.post-pagination{display:flex;justify-content:center;align-items:center;gap:4px;margin:24px 0}
+.post-pagination button{min-width:40px;height:40px;padding:0 8px;border:1px solid transparent;border-radius:4px;background:transparent;color:var(--tx);font:inherit;cursor:pointer}
+.post-pagination button:hover:not(:disabled){background:var(--pr2)}
+.post-pagination button[aria-current="page"]{border-color:var(--bd);background:var(--sf);font-weight:700}
+.post-pagination button:disabled{color:var(--mu);opacity:.5;cursor:default}
+.post-pagination button:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
 .post-link{border:0;background:none;color:var(--tx);font:inherit;font-weight:600;text-align:left;cursor:pointer;padding:2px 0;overflow-wrap:anywhere}
 .post-link:hover{color:var(--pr);text-decoration:underline}
 .attachment-mark{white-space:nowrap;margin-left:6px}
