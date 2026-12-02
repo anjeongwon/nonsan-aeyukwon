@@ -30,8 +30,8 @@ function home(){return '<section class="hero"><h1>아이들의 내일을 함께 
 '<div class="stats"><div class="stat"><b>1958년</b>개설</div><div class="stat"><b>아동양육시설</b>시설종별</div><div class="stat"><b>041-735-5309</b>대표전화</div><div class="stat"><b>강산동</b>논산시 득안대로</div></div>'+
 '<h2 class="t">바로가기</h2><p class="sub">자주 찾는 메뉴입니다.</p><div class="grid">'+
 [["greeting","💬","원장님 말씀","애육원의 인사말"],["about","🏠","시설소개","시설과 연혁 안내"],["program","🎨","프로그램","아이들의 성장 활동"],["meal","🍚","급식소식","이번 주 식단"],["gallery","📷","갤러리","따뜻한 일상의 순간"],["donate","💚","후원안내","함께하는 마음"]].map(function(c){return '<a class="card" href="#'+c[0]+'"><div class="i">'+c[1]+'</div><h3>'+c[2]+'</h3><p>'+c[3]+'</p></a>'}).join("")+'</div>'+
-'<div class="two"><div><h2 class="t">공지사항</h2>'+list("notice")+'</div><div><h2 class="t">시설공고</h2>'+list("announce")+'</div></div>'}
-function list(k){return '<div class="wrap"><table>'+B[k].p.slice(0,4).map(function(p,i){return '<tr class="r" onclick="show(\''+k+'\','+i+')"><td>'+E(p.t)+'</td><td>'+p.d+'</td></tr>'}).join("")+'</table></div>'}
+'<div class="two"><div><h2 class="t">공지사항</h2>'+list("notice")+'</div><div><h2 class="t">프로그램</h2>'+list("program")+'</div></div>'}
+function list(k){return '<div class="wrap"><table>'+(B[k]?B[k].p:[]).slice(0,4).map(function(p,i){return '<tr class="r" onclick="show(\''+k+'\','+i+')"><td>'+E(p.t)+'</td><td>'+p.d+'</td></tr>'}).join("")+'</table></div>'}
 var V={
 home:home,
 greeting:function(){return shell("greeting",'<div class="box"><h3>논산애육원을 찾아 주셔서 감사합니다.</h3></div>')},
